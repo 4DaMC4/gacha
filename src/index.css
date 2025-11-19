@@ -1,0 +1,350 @@
+/* ===== app base + simple layout (plain CSS) ===== */
+:root{
+  --bg:#121212;
+  --panel-bg: rgba(0,0,0,0.6);
+  --muted: rgba(255,255,255,0.9);
+  --accent: #4fc3f7;
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color-scheme: light dark;
+  color: rgba(255,255,255,0.95);
+  background-color: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--bg);
+}
+
+/* wrapper container */
+.app-container {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 18px;
+  box-sizing: border-box;
+}
+
+/* main grid */
+.main-grid {
+  min-height: 100vh;               /* make full height so background covers viewport */
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+@media (min-width: 1024px) {
+  .main-grid { grid-template-columns: 2fr 420px; }
+}
+
+/* LEFT: background area */
+.left-panel {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  min-height: 100vh;
+  background: #000;
+  display: block;
+}
+
+/* video wrapper - video is absolute and covers parent */
+.video-wrap { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+.video-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 0;
+  transform-origin: center;
+}
+
+/* center overlay - THIS centers the gacha box perfectly */
+.center-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;      /* vertical center */
+  justify-content: center;  /* horizontal center */
+  pointer-events: none;
+  z-index: 10;
+  padding: 24px;
+}
+
+/* RIGHT panel */
+.right-panel {
+  padding: 18px;
+  border-radius: 12px;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(4px);
+  color: #ddd;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* utilities */
+.text-center { text-align: center; }
+.small { font-size: 0.85rem; opacity: 0.9; }
+
+/* ===========================
+   GACHA STYLES (cleaned)
+   =========================== */
+
+.gacha-box {
+  pointer-events: auto;
+  width: 360px;
+  max-width: calc(100% - 48px);
+  background: var(--panel-bg);
+  border-radius: 14px;
+  padding: 22px;
+  color: #fff;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+  text-align: center;
+  margin: 0 auto;
+}
+
+.gacha-box h2 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+}
+
+.gacha-button {
+  display:inline-block;
+  margin: 12px auto;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(#222, #000);
+  color: #fff;
+  padding: 10px 18px;
+  cursor: pointer;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+  pointer-events: auto;
+}
+.gacha-button[disabled] { opacity: 0.6; cursor: default; }
+
+/* slot area - result / spinner */
+.slot {
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  margin-top: 14px;
+  min-width: 260px;
+}
+
+/* ---- pointer/indicator in middle ---- */
+.pointer {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 6px;
+  height: 70px;
+  background: linear-gradient(#fff, rgba(255,255,255,0.6));
+  border-radius: 4px;
+  z-index: 45;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  pointer-events: none;
+}
+
+/* ticker (spinning row of icons) */
+.ticker-long {
+  display: flex;
+  gap: 15px;  /* HARUS 15px, sesuai const GAP di JS */
+  align-items: center;
+  white-space: nowrap;
+  position: absolute;
+  left: 0;
+  will-change: transform;
+  z-index: 20;
+}
+
+/* each tick cell */
+.tick-item {
+  width: 108px;
+  height: 108px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex: 0 0 108px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.02);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25) inset;
+}
+.tick-item img {
+  width: 76px;
+  height: 76px;
+  object-fit:contain;
+  border-radius:8px;
+  background: rgba(255,255,255,0.03);
+  transition: transform .18s ease, opacity .18s ease, filter .18s ease;
+}
+.tick-item img[alt="broken"], .tick-item img.broken {
+  opacity: 0.25;
+  filter: grayscale(90%);
+}
+
+/* result area preview */
+.nft-img {
+  width: 140px;
+  height: 140px;
+  object-fit:contain;
+  display:block;
+  margin: 10px auto 6px;
+  border-radius:8px;
+  background: rgba(255,255,255,0.03);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+}
+.reveal { animation: pop-reveal 300ms ease-out both; }
+
+.result-name {
+  font-size: 0.98rem;
+  line-height: 1.2;
+  color:#eaeaea;
+  margin-top:8px;
+}
+
+/* history */
+.history {
+  margin-top: 14px;
+  text-align: left;
+  font-size: 0.95rem;
+  color: #ddd;
+}
+.history .item {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background: rgba(255,255,255,0.04);
+  padding: 6px 8px;
+  margin-right: 8px;
+  border-radius: 8px;
+  color: #eee;
+}
+
+/* --------------------------
+   Animations / speed classes
+   -------------------------- */
+
+/*
+  NOTE:
+  - JS should toggle these classes to produce slow->fast->slow->stop.
+  - Example flow:
+    1) add .spin-start  (duration: 2.2s, ease-out)
+    2) replace with .spin-fast (duration: 0.7s, linear, infinite)
+    3) replace with .spin-slow (duration: 2.0s, ease-out)
+    4) remove spin classes -> final result shown
+*/
+
+.ticker-long.spin-start {
+  animation: spin-move 2.2s cubic-bezier(.15,.9,.2,1) infinite;
+  animation-play-state: running;
+}
+.ticker-long.spin-fast {
+  animation: spin-move 0.72s linear infinite;
+  animation-play-state: running;
+}
+.ticker-long.spin-slow {
+  animation: spin-move 1.8s cubic-bezier(.2,.8,.25,1) infinite;
+  animation-play-state: running;
+}
+.ticker-long.stopped {
+  animation-play-state: paused;
+}
+
+/* spin keyframe: translate left (long strip). Use percentage to loop */
+@keyframes spin-move {
+  0%   { transform: translateX(-0%); }
+  100% { transform: translateX(-50%); } /* move half the strip (when you duplicated wheel) */
+}
+
+/* small pulse when item near pointer */
+.tick-item.near img {
+  transform: scale(1.06);
+  filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45));
+}
+
+/* reveal animation */
+@keyframes pop-reveal {
+  0% { transform: scale(.9) translateY(6px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+/* claim button animation */
+.claim-button {
+  animation: claim-pulse 2s ease-in-out infinite;
+}
+
+@keyframes claim-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.claim-button:active {
+  transform: scale(0.95) !important;
+}
+
+/* ===========================
+   WALLET STYLING
+   =========================== */
+
+/* Override Suiet Wallet Kit modal styles */
+.wkit-dialog__overlay {
+  background: rgba(0, 0, 0, 0.85) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+.wkit-dialog__container {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6) !important;
+}
+
+.wkit-dialog__title {
+  color: #fff !important;
+  font-weight: 700 !important;
+}
+
+.wkit-select-wallet-item {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+  transition: all 0.3s ease !important;
+}
+
+.wkit-select-wallet-item:hover {
+  background: rgba(102, 126, 234, 0.2) !important;
+  border-color: rgba(102, 126, 234, 0.5) !important;
+  transform: translateY(-2px) !important;
+}
+
+.wkit-select-wallet-item__name {
+  color: #fff !important;
+}
+
+.wkit-button--primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4) !important;
+}
+
+.wkit-button--primary:hover {
+  opacity: 0.9 !important;
+}
+
+/* responsive tweaks */
+@media (max-width: 640px) {
+  .gacha-box { width: 92%; padding: 16px; }
+  .slot { height: 180px; }
+  .tick-item img { width:48px; height:48px; }
+  .nft-img { width: 120px; height: 120px; }
+}
